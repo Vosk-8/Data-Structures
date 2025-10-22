@@ -23,7 +23,10 @@
  *
  * You should not modify this structure.
  */
-struct dynarray {
+//This struct makes a blueprint for my dynamic array. The array will be an array of void*(void pointers). NOT ACTUAL DATA VALUES.
+//We need a variable that can point to this array of pointers. void**(pointer to void*)
+// data is the array, size and capacity determine it's characteristics.
+struct dynarray { 
   void** data;
   int size;
   int capacity;
@@ -34,8 +37,27 @@ struct dynarray {
  * return a pointer to it.  The array you allocate should have an initial
  * capacity of 2.
  */
+//capacity == how big the array is
+//size == how many things are in array
+
 struct dynarray* dynarray_create() {
-  return NULL;
+	struct dynarray *arr = malloc(sizeof(struct dynarray)); //Allocates memory for dynamic array struct. it exists now.
+	//Set initial capacity of the array to 2
+	int initial_capacity = 2;
+
+
+	//Allocate memory for the array of void* pointers. (Create dynamic array with capacity 2)
+	arr->data = malloc(sizeof(void*) * initial_capacity);
+
+	//Make the other fields of the dynamica array
+	arr->size = 0;
+	arr->capacity = initial_capacity;
+
+	//Dynamic array is now made!! :)
+	//return the *arr, as it is a pointer that points to all this stuff about the array's characteristics.
+	
+	return arr; //returning the pointer to the dynarray struct.	
+  
 }
 
 /*
@@ -50,7 +72,11 @@ struct dynarray* dynarray_create() {
  *   da - the dynamic array to be destroyed.  May not be NULL.
  */
 void dynarray_free(struct dynarray* da) {
-  return;
+	//frees the memory of the struct, as well as the array that holds the pointers.
+	//DOES NOT FREE VALUES POINTED TO BY POINTERS IN ARRAY
+	free(da->data);
+
+	free(da);
 }
 
 /*
@@ -58,7 +84,8 @@ void dynarray_free(struct dynarray* da) {
  * number of elements stored in it, not the capacity).
  */
 int dynarray_size(struct dynarray* da) {
-  return 0;
+
+  return da->size;
 }
 
 /*
@@ -75,9 +102,32 @@ int dynarray_size(struct dynarray* da) {
  *     which means that a pointer of any type can be passed.
  */
 void dynarray_insert(struct dynarray* da, void* val) {
-  return;
+
+	// Check if we need to resize
+if (da->size >= da->capacity) {
+    // Double the capacity of the array
+    int new_capacity = da->capacity * 2;
+    
+    // Allocate new, larger array
+    void **new_data = malloc(sizeof(void*) * new_capacity);
+    
+    // Copy existing elements from old array to new array
+    for (int i = 0; i < da->size; i++) {
+        new_data[i] = da->data[i];
+    }
+    
+    	// Free memory from old array
+    	free(da->data);
+    
+    	// Update the struct with new array and capacity
+    	da->data = new_data;
+    	da->capacity = new_capacity;
 }
 
+	// Insert the new value at the end of the array
+	da->data[da->size] = val;
+	da->size++; // This updates the size count, so when I insert a new value, it does not replace the value at end of array.
+}
 /*
  * This function should remove an element at a specified index from a dynamic
  * array.  All existing elements following the specified index should be moved
@@ -94,6 +144,14 @@ void dynarray_insert(struct dynarray* da, void* val) {
  *     elements stored in the array.
  */
 void dynarray_remove(struct dynarray* da, int idx) {
+	 //Shift all the elements in the array after idx one position left. This overwrites the value at index idx.
+	  for (int i = idx; i < da->size - 1; i++) {
+        da->data[i] = da->data[i + 1];
+    }
+
+    //IMPORTANT: de-increment the size of array, so the duplicated last element in the array becomes inaccessible.
+    //That way the array containes one less element.
+    	da->size--;
   return;
 }
 
@@ -108,7 +166,8 @@ void dynarray_remove(struct dynarray* da, int idx) {
  *     number of elements stored in the array.
  */
 void* dynarray_get(struct dynarray* da, int idx) {
-  return NULL;
+
+	 return da->data[idx]; // Returns the void* in that spot in the array. Only returns the memory address.
 }
 
 /*
@@ -124,5 +183,6 @@ void* dynarray_get(struct dynarray* da, int idx) {
  *     which means that a pointer of any type can be passed.
  */
 void dynarray_set(struct dynarray* da, int idx, void* val) {
-  return;
+	// Overwrite the element at the specified index with the new value
+    da->data[idx] = val;
 }
