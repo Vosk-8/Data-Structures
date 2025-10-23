@@ -40,7 +40,7 @@ struct list* list_create() {
 	// Allocates memory for a new list structure.
   struct list* new_list = (struct list*)malloc(sizeof(struct list));
   // Initialize the list as empty (head=null) for an  empty list
-  new_list-> head = null;
+  new_list-> head = NULL;
 
   //return the empty list to user
   return new_list;
@@ -73,10 +73,8 @@ void list_free(struct list* list) {
     }
 
     free(list);
-}
 
 
-  return;
 }
 
 /*

@@ -184,5 +184,5 @@ void* dynarray_get(struct dynarray* da, int idx) {
  */
 void dynarray_set(struct dynarray* da, int idx, void* val) {
 	// Overwrite the element at the specified index with the new value
-    da->data[idx] = val;
+    da->data[idx] = val; //this changes the MEMORY ADDRESS, not the valued pointed by it.
 }
