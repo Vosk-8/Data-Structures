@@ -35,8 +35,15 @@ struct list {
  * This function should allocate and initialize a new, empty linked list and
  * return a pointer to it.
  */
+//
 struct list* list_create() {
-  return NULL;
+	// Allocates memory for a new list structure.
+  struct list* new_list = (struct list*)malloc(sizeof(struct list));
+  // Initialize the list as empty (head=null) for an  empty list
+  new_list-> head = null;
+
+  //return the empty list to user
+  return new_list;
 }
 
 /*
@@ -51,6 +58,24 @@ struct list* list_create() {
  *   list - the linked list to be destroyed.  May not be NULL.
  */
 void list_free(struct list* list) {
+	//Start from the head of the list.
+	// the variable current is a pointer to a struct link. it stores the memory address of where a link structure exists.
+	struct link* current = list->head;
+	 while (current != NULL) {
+        // Save the next pointer before freeing the current node
+        struct link* next = current->next;
+
+        // Free the current link node
+        free(current);
+
+        // Move to the next node
+        current = next;
+    }
+
+    free(list);
+}
+
+
   return;
 }
 
@@ -68,6 +93,15 @@ void list_free(struct list* list) {
  *     which means that a pointer of any type can be passed.
  */
 void list_insert(struct list* list, void* val) {
+	//Allocate memory for a new link
+	struct link* new_link = (struct link*)malloc(sizeof(struct link));
+
+	//Then, make the new link
+	new_link -> val= val; //stores value into the link
+	new_link ->next = list->head; //Newest link points to the head
+
+	//IMPORTANT. Make sure that the new link becomes the head of the list
+	list->head = new_link;
   return;
 }
 
@@ -111,7 +145,30 @@ void list_insert(struct list* list, void* val) {
  *     Otherwise, it should return a non-zero value.
  */
 void list_remove(struct list* list, void* val, int (*cmp)(void* a, void* b)) {
-  return;
+	 struct link* current = list->head;
+    if (cmp(val, current->val) == 0) {
+        // Step 3: Remove head node
+        list->head = current->next;  // Update head to point to next node
+        free(current);               // Free the old head node
+        return;
+    }
+     //traverse the linked list to find the node to remove.
+     struct link* previous = current;
+    current = current->next;
+    	while(current != NULL) {
+		// Check if current node is the target to be removed
+        if (cmp(val, current->val) == 0) {
+            // if it found the node to remove, it sets the previous list pointer to point to the next link after the current one being removed.
+            previous->next = current->next;  // Bypass the current node
+            free(current);                   // Free the removed node
+            return;
+        }
+	// Move to next node, 
+        previous = current;
+        current = current->next;
+    }
+
+  
 }
 
 /*
@@ -159,6 +216,24 @@ void list_remove(struct list* list, void* val, int (*cmp)(void* a, void* b)) {
  *    the value `val`.
  */
 int list_position(struct list* list, void* val, int (*cmp)(void* a, void* b)) {
+	//set up the traversal variables, to go from top down the linked list.
+	struct link* current = list->head;
+	int position = 0;
+
+
+	//traverse the list 
+	while(current != NULL){
+		//Check to make sure that the current node has the value
+		if(cmp(val, current->val) == 0) {
+			return position; //Position found!
+	}
+	
+	//Move to the next node and increment position variable.
+	current = current -> next;
+	position ++;
+	}
+
+  //If value not found :(
   return -1;
 }
 
@@ -173,5 +248,25 @@ int list_position(struct list* list, void* val, int (*cmp)(void* a, void* b)) {
  *     function returns this should contain the reversed list.
  */
 void list_reverse(struct list* list) {
-  return;
+
+	//Initialize pointers 
+	struct link* prev = NULL;
+        struct link* current = list->head;
+        struct link* next = NULL;
+
+
+	//Traverse and reverse links (as re ordering, you simply need to change to what points to what)
+	while (current != NULL) {
+        // Save the next node before we break the link
+        next = current->next;
+        
+        // Reverse the link - point current node backwards
+        current->next = prev;
+        
+        // Move all pointers forward one position
+        prev = current;
+        current = next;
+    }
+    	//IMPORTANT. make sure to update the lists head to point to the new first node.
+	list->head = prev;
 }
