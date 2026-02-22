@@ -173,3 +173,4 @@ The assignment is worth 100 total points, broken down as follows:
   * 10 points: An application is implemented that measures the time to insert elements into your dynamic array and linked list, as described above.
     * Should print the total time to insert all elements into a dynamic array as well as the maximum time to insert a *single* element.
     * Should print the total time to insert all elements into a linked list as well as the maximum time to insert a *single* element.
+# Data-Structures
